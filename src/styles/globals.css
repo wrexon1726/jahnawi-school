@@ -1,0 +1,282 @@
+/*
+ * globals.css — design tokens, page defaults and the layout classes every section uses.
+ * Typography is in fonts.css. One breakpoint for everything custom: 48rem (768px), Tailwind's md.
+ *
+ *   1. Tokens   colours, spacing rhythm, container, radius, shadow, easing — each one is also a Tailwind utility
+ *   2. Base     page defaults
+ *   3. Layout   container · section · padding · center · cover · no-scrollbar · tone-dark
+ *   4. Pieces   card · field · skeleton
+ *   5. Motion   marquee, shimmer, scroll-animation pre-hide, reduced motion
+ */
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* ---------- 1. Tokens ------------------------------------------------------------------ */
+/*
+ * --color-brand → text-brand, bg-brand, border-brand …   --spacing-section → py-section, mt-section …
+ * Re-skin the site here, and keep siteConfig.colors (src/config/site.js) in step for the generated icons.
+ */
+@theme static {
+  /* Colour */
+  --color-ink: #13261f; /* text */
+  --color-paper: #ffffff; /* page background */
+  --color-muted: #5b6b65; /* secondary text */
+  --color-line: #e2e8e5; /* borders, rules */
+  --color-surface: #f4f7f5; /* tinted sections, cards, image placeholders */
+  --color-brand: #2f5d50; /* school green: buttons, dark sections, highlights */
+  --color-brand-deep: #23483e; /* hover on brand, footer base */
+  --color-brand-soft: #e6efeb; /* tinted badges, icon wells */
+  --color-mint: #b9dccc; /* accent text on green */
+  --color-accent: #e5b04a; /* stars, small highlights */
+  --color-skeleton: #e8eeeb; /* loading placeholders */
+  --color-error: #b42318; /* form errors */
+  --color-error-soft: #fef3f2;
+  --color-success: #1d7048;
+  --color-success-soft: #ecf8f1;
+
+  /* Spacing rhythm — phones; desktop values below */
+  --spacing-gutter: 1.25rem; /* page side padding → px-gutter (.container, .padding) */
+  --spacing-section: 4.5rem; /* a section's top + bottom padding → py-section (.section) */
+  --spacing-stack: 2.5rem; /* between blocks inside a section → mt-stack, gap-stack */
+  --spacing-grid: 1rem; /* between cards and columns → gap-grid */
+  --spacing-header: 4.5rem; /* fixed header height → h-header, top-header */
+  /* A page's first section, clear of the fixed header → pt-page */
+  --spacing-page: calc(var(--spacing-header) + 2.5rem);
+
+  /* Layout */
+  --container-site: 80rem; /* max content width → .container, max-w-site */
+
+  /* Shape */
+  --radius-card: 1.25rem; /* cards, form panels → rounded-card */
+  --radius-media: 1.5rem; /* photos → rounded-media */
+  --radius-panel: 2rem; /* full-width coloured panels → rounded-panel */
+
+  /* Depth */
+  --shadow-card: 0 1px 2px rgb(19 38 31 / 0.04), 0 12px 32px -16px rgb(19 38 31 / 0.18);
+  --shadow-float: 0 24px 60px -24px rgb(19 38 31 / 0.35);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1); /* → ease-out-expo */
+}
+
+@media (width >= 48rem) {
+  :root {
+    /* Desktop */
+    --spacing-gutter: 3rem;
+    --spacing-section: 6.5rem;
+    --spacing-stack: 3.5rem;
+    --spacing-grid: 1.5rem;
+    --spacing-header: 5.5rem;
+    --spacing-page: calc(var(--spacing-header) + 3.5rem);
+  }
+}
+
+/* ---------- 2. Base ------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Scrollbar hidden site-wide — the page still scrolls. Delete these two rules to show it. */
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  body {
+    min-height: 100svh;
+    /* No sideways scroll — and unlike `hidden`, clip doesn't break position: sticky */
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  /* Links to #sections land below the fixed header */
+  [id] {
+    scroll-margin-top: calc(var(--spacing-header) + 1rem);
+  }
+
+  button,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-paper);
+  }
+
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 0.7;
+  }
+}
+
+/* ---------- 3. Layout ----------------------------------------------------------------- */
+/* Centred content, capped at --container-site, with the page gutter on both sides */
+@utility container {
+  width: 100%;
+  max-width: calc(var(--container-site) + 2 * var(--spacing-gutter));
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* A page section: relative, with the vertical rhythm */
+@utility section {
+  position: relative;
+  padding-block: var(--spacing-section);
+}
+
+/* Only the side gutter — for full-bleed blocks that still need the page padding */
+@utility padding {
+  padding-inline: var(--spacing-gutter);
+}
+
+@utility center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Media that fills its frame */
+@utility cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Text on the green brand panels: white copy, mint accent words */
+@utility tone-dark {
+  color: var(--color-paper);
+  --heading-em: var(--color-mint);
+
+  & :focus-visible {
+    outline-color: var(--color-paper);
+  }
+}
+
+/* ---------- 4. Pieces ----------------------------------------------------------------- */
+/* A white card with a hairline — the base of every card on the site */
+@utility card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-paper);
+  padding: 1.5rem;
+
+  @media (width >= 48rem) {
+    padding: 2rem;
+  }
+}
+
+/* Text inputs, selects and textareas */
+@utility field {
+  width: 100%;
+  min-height: 3.25rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-paper);
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--color-brand) 35%, var(--color-line));
+  }
+
+  &:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-brand) 14%, transparent);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-error);
+    background-color: var(--color-error-soft);
+  }
+
+  &[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-error) 14%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* A loading placeholder block with a soft shimmer */
+@utility skeleton {
+  background-color: var(--color-skeleton);
+  background-image: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.6) 50%, transparent 80%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ---------- 5. Motion ----------------------------------------------------------------- */
+@theme {
+  /* On a track that holds its content twice: an endless loop */
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/*
+ * Scroll-animated elements (src/components/animation/PageAnimations.jsx) stay hidden until their
+ * animation is ready, so nothing flashes before it starts — and show anyway after 3s.
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  :is([data-heading-effect], [data-para-effect], [data-img-effect], [data-reveal]):not([data-animated]) {
+    visibility: hidden;
+    animation: reveal-fallback 0s 3s forwards;
+  }
+}
+
+@keyframes reveal-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

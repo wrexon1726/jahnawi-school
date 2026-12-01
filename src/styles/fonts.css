@@ -1,0 +1,247 @@
+/*
+ * fonts.css — all typography. Change a value here and the whole site follows.
+ * Imported by globals.css, so Tailwind turns the tokens below into utilities.
+ *
+ *   1. Brand fonts   @font-face — files in public/fonts/<family>/
+ *   2. Families      --font-primary (headings) · --font-secondary (body, UI) · --font-accent (italic word)
+ *   3. Root size     the html font-size every rem on the site scales from
+ *   4. Headings      h1–h6 sizes, mobile then desktop — also .h1–.h6 and text-h1 … text-h6
+ *   5. Text styles   text-body-lg · text-body · text-caption · text-eyebrow · text-cta · text-stat
+ *
+ * A heading's <em> is set in the italic accent serif — "Where young minds <em>grow</em>".
+ * Breakpoint: 48rem (768px), Tailwind's md — the same one globals.css uses.
+ */
+
+/* ---------- 1. Brand fonts ---------------------------------------------------------- */
+/* Inter Tight (headings), Inter (body) and Instrument Serif (accent) — Latin subsets, SIL OFL */
+@font-face {
+  font-family: "Heading";
+  src: url("../../public/fonts/inter-tight/InterTight-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Body";
+  src: url("../../public/fonts/inter/Inter-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Accent";
+  src: url("../../public/fonts/instrument-serif/InstrumentSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Accent";
+  src: url("../../public/fonts/instrument-serif/InstrumentSerif-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------- 2. Families --------------------------------------------------------------- */
+@theme static {
+  /* Headings, display → font-primary */
+  --font-primary:
+    "Heading", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Nirmala UI",
+    "Noto Sans Devanagari", sans-serif;
+  /* Body, UI → font-secondary */
+  --font-secondary:
+    "Body", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Nirmala UI",
+    "Noto Sans Devanagari", sans-serif;
+  /* The italic word in a heading, quotes → font-accent */
+  --font-accent: "Accent", Georgia, "Times New Roman", serif;
+}
+
+/* The same as classes */
+@utility primary-font {
+  font-family: var(--font-primary);
+}
+
+@utility secondary-font {
+  font-family: var(--font-secondary);
+}
+
+@utility accent-font {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------- 3. Root size -------------------------------------------------------------- */
+@layer base {
+  /* Phones */
+  html {
+    font-size: 15px;
+  }
+
+  /*
+   * 768px and up: 15px through tablets and small laptops, then fluid — 16px at the 1440px
+   * desktop design, capped at 18px on wide screens.
+   */
+  @media (width >= 48rem) {
+    html {
+      font-size: clamp(15px, calc(100vw * 16 / 1440), 18px);
+    }
+  }
+}
+
+/* ---------- 4. Headings ----------------------------------------------------------------- */
+/* One size per level — h1–h6, the .h1–.h6 classes and the text-h1 … text-h6 utilities all read these */
+@theme static {
+  /* Mobile */
+  --text-h1: 2.375rem;
+  --text-h2: 2rem;
+  --text-h3: 1.625rem;
+  --text-h4: 1.375rem;
+  --text-h5: 1.1875rem;
+  --text-h6: 1.0625rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    /* Desktop */
+    --text-h1: 3.5rem;
+    --text-h2: 2.625rem;
+    --text-h3: 2rem;
+    --text-h4: 1.5rem;
+    --text-h5: 1.25rem;
+    --text-h6: 1.0625rem;
+  }
+}
+
+/* In the base layer, so utilities on a heading (text-sm, leading-*, font-*) still win */
+@layer base {
+  body {
+    font-family: var(--font-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .h1,
+  .h2,
+  .h3,
+  .h4,
+  .h5,
+  .h6 {
+    font-family: var(--font-primary);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h1,
+  .h1 {
+    font-size: var(--text-h1);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  h2,
+  .h2 {
+    font-size: var(--text-h2);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  h3,
+  .h3 {
+    font-size: var(--text-h3);
+    letter-spacing: -0.025em;
+  }
+
+  h4,
+  .h4 {
+    font-size: var(--text-h4);
+  }
+
+  h5,
+  .h5 {
+    font-size: var(--text-h5);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  h6,
+  .h6 {
+    font-size: var(--text-h6);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  /* The accent word: italic serif, a touch larger to match the sans x-height */
+  :is(h1, h2, h3, h4, .h1, .h2, .h3, .h4) em {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.08em;
+    letter-spacing: -0.01em;
+    color: var(--heading-em, var(--color-brand));
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ---------- 5. Text styles --------------------------------------------------------------- */
+@utility text-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+@utility text-body {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+@utility text-caption {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* The label inside a section's pill badge */
+@utility text-eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+/* Buttons and menu links */
+@utility text-cta {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+/* Big figures: stats, step numbers */
+@utility text-stat {
+  font-family: var(--font-primary);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+
+  @media (width >= 48rem) {
+    font-size: 3.75rem;
+  }
+}
