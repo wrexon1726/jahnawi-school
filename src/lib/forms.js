@@ -10,45 +10,7 @@
  *   control   "radio" to show a select as radio buttons
  */
 import { siteConfig } from "@/config/site";
-
-const INDIAN_STATES = [
-  "Andaman and Nicobar Islands",
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chandigarh",
-  "Chhattisgarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jammu and Kashmir",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Ladakh",
-  "Lakshadweep",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Puducherry",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
-];
+import { INDIAN_STATES, getDistrictsForState } from "@/data/indianDistricts";
 
 // ---------- Contact form ---------------------------------------------------------------
 export const contactSubjects = ["Admissions", "Hostel", "Fees", "Academics", "Visit the school", "Something else"];
@@ -183,6 +145,21 @@ export const admissionFields = {
     autoComplete: "street-address",
     placeholder: "House, street, village / mohalla",
   },
+  state: {
+    label: "State",
+    requiredMessage: "Please choose the state.",
+    type: "select",
+    options: INDIAN_STATES,
+    required: true,
+  },
+  district: {
+    label: "District",
+    requiredMessage: "Please choose the district.",
+    type: "select",
+    options: (values) => getDistrictsForState(values?.state),
+    emptyOption: "Choose a state first",
+    required: true,
+  },
   city: {
     label: "Town / village",
     requiredMessage: "Please enter the town or village.",
@@ -190,14 +167,6 @@ export const admissionFields = {
     required: true,
     max: 60,
     autoComplete: "address-level2",
-  },
-  district: { label: "District", requiredMessage: "Please enter the district.", type: "text", required: true, max: 60 },
-  state: {
-    label: "State",
-    requiredMessage: "Please choose the state.",
-    type: "select",
-    options: INDIAN_STATES,
-    required: true,
   },
   pinCode: {
     label: "PIN code",
@@ -267,15 +236,15 @@ export const admissionSteps = [
     id: "address",
     title: "Address",
     description: "Where the family lives",
-    fields: ["address", "city", "district", "state", "pinCode", "heardFrom", "notes"],
+    fields: ["address", "state", "district", "city", "pinCode", "heardFrom", "notes"],
   },
   { id: "review", title: "Review", description: "Check everything and send", fields: ["consent"] },
 ];
 
 export const admissionDefaults = {
   session: siteConfig.admissions.session,
-  district: siteConfig.address.district,
   state: siteConfig.address.state,
+  district: siteConfig.address.district,
 };
 
 /** Rules that look at more than one field */
@@ -324,8 +293,12 @@ function isRealDate(isoDate) {
 /** "Your name" → "your name", but "PIN code" stays */
 const lower = (label) => (/^[A-Z]{2}/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1));
 
+/** Resolves static or value-dependent options for a select/radio field */
+export const resolveOptions = (rule, values) =>
+  typeof rule?.options === "function" ? rule.options(values) : (rule?.options ?? []);
+
 /** One field → [clean value, error message or ""] */
-export function checkField(rule, raw) {
+export function checkField(rule, raw, values) {
   if (rule.type === "checkbox") {
     const checked = raw === true || raw === "true" || raw === "on";
     return [checked, rule.required && !checked ? "Please tick this box to continue." : ""];
@@ -371,7 +344,9 @@ export function checkField(rule, raw) {
       return [value, ""];
     }
     case "select":
-      return rule.options.includes(value) ? [value, ""] : [value, "Please choose an option from the list."];
+      return resolveOptions(rule, values).includes(value)
+        ? [value, ""]
+        : [value, "Please choose an option from the list."];
     default:
       return [value, ""];
   }
@@ -387,7 +362,7 @@ export function validateForm(fields, values = {}, { only } = {}) {
   const keys = only ?? Object.keys(fields);
 
   for (const key of keys) {
-    const [value, error] = checkField(fields[key], values?.[key]);
+    const [value, error] = checkField(fields[key], values?.[key], { ...values, ...data });
     data[key] = value;
     if (error) errors[key] = error;
   }
