@@ -6,7 +6,15 @@ import FormField from "@/components/forms/FormField";
 import { FormAlert, FormSuccess } from "@/components/forms/FormStatus";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
-import { admissionDefaults, admissionFields, admissionSteps, checkField, validateForm } from "@/lib/forms";
+import { getDistrictsForState } from "@/data/indianDistricts";
+import {
+  admissionDefaults,
+  admissionFields,
+  admissionSteps,
+  checkField,
+  resolveOptions,
+  validateForm,
+} from "@/lib/forms";
 import { submitForm } from "@/lib/submitForm";
 import { cn } from "@/utils/cn";
 
@@ -127,20 +135,31 @@ export default function AdmissionForm() {
 
   const handleChange = (name, value) => {
     const next = { ...values, [name]: value };
+    if (name === "state") {
+      const allowed = getDistrictsForState(value);
+      if (!allowed.includes(next.district)) next.district = "";
+      if (errors.district) setError("district", "");
+    }
     setValues(next);
     setTouched(true);
     writeDraft(next, step);
-    if (errors[name]) setError(name, checkField(admissionFields[name], value)[1]);
+    if (errors[name]) setError(name, checkField(admissionFields[name], value, next)[1]);
   };
 
   const handleBlur = (name) => {
     const value = values[name];
-    if (value && typeof value === "string") setError(name, checkField(admissionFields[name], value)[1]);
+    if (value && typeof value === "string") setError(name, checkField(admissionFields[name], value, values)[1]);
   };
 
   const restoreDraft = () => {
     // Optional chaining: the React Compiler reads these while rendering to memoise this handler
-    setValues({ ...blank(), ...draft?.values });
+    const restored = { ...blank(), ...draft?.values };
+    const districts = getDistrictsForState(restored.state);
+    if (restored.district && !districts.includes(restored.district)) {
+      const match = districts.find((item) => item.toLowerCase() === restored.district.trim().toLowerCase());
+      restored.district = match ?? "";
+    }
+    setValues(restored);
     setTouched(true);
     const index = Math.min(draft?.step ?? 0, admissionSteps.length - 1);
     setStep(index);
@@ -207,19 +226,24 @@ export default function AdmissionForm() {
     setFurthest(0);
   };
 
-  const field = (name, className) => (
-    <FormField
-      form="admission"
-      name={name}
-      rule={admissionFields[name]}
-      value={values[name]}
-      error={errors[name]}
-      onChange={handleChange}
-      onBlur={handleBlur}
-      disabled={sending}
-      className={className}
-    />
-  );
+  const field = (name, className) => {
+    const baseRule = admissionFields[name];
+    const rule =
+      typeof baseRule.options === "function" ? { ...baseRule, options: resolveOptions(baseRule, values) } : baseRule;
+    return (
+      <FormField
+        form="admission"
+        name={name}
+        rule={rule}
+        value={values[name]}
+        error={errors[name]}
+        onChange={handleChange}
+        onBlur={handleBlur}
+        disabled={sending}
+        className={className}
+      />
+    );
+  };
 
   const group = (title, children, note) => (
     <fieldset className="grid gap-5 border-t border-line pt-6 first:border-0 first:pt-0 md:grid-cols-6">
@@ -405,9 +429,9 @@ export default function AdmissionForm() {
       {current.id === "address" && (
         <div className="grid gap-5 md:grid-cols-6">
           {field("address", "md:col-span-6")}
-          {field("city", "md:col-span-3")}
-          {field("district", "md:col-span-3")}
           {field("state", "md:col-span-3")}
+          {field("district", "md:col-span-3")}
+          {field("city", "md:col-span-3")}
           {field("pinCode", "md:col-span-3")}
           {field("heardFrom", "md:col-span-6")}
           {field("notes", "md:col-span-6")}
@@ -436,7 +460,7 @@ export default function AdmissionForm() {
                     <div key={name} className={cn(admissionFields[name].multiline && "sm:col-span-2")}>
                       <dt className="text-caption text-muted">{admissionFields[name].label}</dt>
                       <dd className="text-body font-medium wrap-break-word whitespace-pre-line">
-                        {checkField(admissionFields[name], values[name])[0]}
+                        {checkField(admissionFields[name], values[name], values)[0]}
                       </dd>
                     </div>
                   ))}

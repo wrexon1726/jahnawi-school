@@ -150,16 +150,19 @@ export default function FormField({ form, name, rule, value, error, onChange, on
 
   let control;
   if (rule.type === "select") {
+    const options = Array.isArray(rule.options) ? rule.options : [];
+    const empty = options.length === 0;
     control = (
       <div className="relative">
         <select
           {...shared}
+          disabled={disabled || empty}
           value={value ?? ""}
           onChange={(event) => onChange(name, event.target.value)}
           className={cn("field appearance-none pr-11", !value && "text-muted")}
         >
-          <option value="">Select…</option>
-          {rule.options.map((option) => (
+          <option value="">{empty && rule.emptyOption ? rule.emptyOption : "Select…"}</option>
+          {options.map((option) => (
             <option key={option} value={option} className="text-ink">
               {option}
             </option>
